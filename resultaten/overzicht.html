@@ -1,0 +1,550 @@
+<title>AI en zijn voedingsbron</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: één leeskolom (max 960px) met secties onder elkaar; grafiekkaarten op volle breedte. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #15202b;
+  --ink-2: #56616d;
+  --line: #dde3ea;
+  --grid: #e9edf2;
+  --pos: #257de0;
+  --neg: #f47230;
+  --aqua: #00b894;
+  --ref: #8a949f;
+  --code-bg: #eef2f7;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #171e26; --ink: #e7ecf1; --ink-2: #9ba6b2; --line: #29323c;
+    --grid: #222a33; --pos: #338ced; --neg: #e76624; --aqua: #00a888; --ref: #7d8791; --code-bg: #1e2630;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #171e26; --ink: #e7ecf1; --ink-2: #9ba6b2; --line: #29323c;
+  --grid: #222a33; --pos: #338ced; --neg: #e76624; --aqua: #00a888; --ref: #7d8791; --code-bg: #1e2630;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+}
+.wrap {
+  max-width: 960px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  display: grid; gap: 56px;
+}
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.muted { color: var(--ink-2); }
+.num { font-variant-numeric: tabular-nums; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+section { display: grid; gap: 20px; min-width: 0; }
+.lede { max-width: 65ch; }
+
+/* ---------- kop ---------- */
+header { display: grid; gap: 20px; }
+.question {
+  font-size: 1.12rem; max-width: 62ch; color: var(--ink);
+  border-left: 3px solid var(--pos); padding-left: 16px;
+}
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.figure b { font-family: var(--f-display); font-size: 2rem; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.figure span { color: var(--ink-2); font-size: 0.92rem; line-height: 1.4; }
+@media (max-width: 640px) { .figures { grid-template-columns: 1fr; } }
+
+/* ---------- pijplijn ---------- */
+.pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; counter-reset: st; }
+.pipe li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; counter-increment: st; }
+.pipe li::before { content: "Stap " counter(st, decimal); font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.pipe li:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--ink-2); font-size: 1.1rem; }
+.pipe .what { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; }
+.pipe .detail { font-size: 0.9rem; color: var(--ink-2); line-height: 1.45; }
+@media (max-width: 760px) {
+  .pipe { grid-template-columns: 1fr; gap: 26px; }
+  .pipe li:not(:last-child)::after { content: "↓"; right: auto; left: 22px; top: auto; bottom: -24px; transform: none; }
+}
+
+/* ---------- eerlijke proef ---------- */
+.fair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.fair > div { padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.fair > div + div { border-left: 1px solid var(--line); }
+.fair .k { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+@media (max-width: 680px) { .fair { grid-template-columns: 1fr; } .fair > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+
+/* ---------- grafiekkaarten ---------- */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
+.chart-head { display: grid; gap: 6px; }
+.chart-head .tag { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.chart-head p { color: var(--ink-2); max-width: 70ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.88rem; color: var(--ink); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 18px; height: 0; border-top: 3px solid; border-radius: 2px; display: inline-block; }
+.sw.dash { border-top-style: dashed; border-top-width: 2px; }
+.ylab { font-size: 0.82rem; color: var(--ink-2); }
+.plot { position: relative; width: 100%; min-width: 0; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.plot svg text { font-family: var(--f-body); }
+.tip {
+  position: absolute; pointer-events: none; z-index: 2;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+  padding: 10px 12px; font-size: 0.84rem; line-height: 1.45; min-width: 180px; max-width: 260px;
+}
+.tip b { display: block; font-family: var(--f-display); font-weight: 600; margin-bottom: 4px; }
+.tip .row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; }
+.tip .row i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.tip .row em { font-style: normal; font-variant-numeric: tabular-nums; font-weight: 600; }
+.takeaway { font-size: 0.96rem; }
+details { font-size: 0.9rem; }
+summary { cursor: pointer; color: var(--ink-2); }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--pos); outline-offset: 2px; border-radius: 4px; }
+.tbl { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--ink-2); font-size: 0.8rem; }
+td.r, th.r { text-align: right; }
+
+/* ---------- voorbeelden ---------- */
+.ex { display: grid; gap: 10px; }
+.ex-row { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 8px 20px; align-items: center; }
+.ex-row q { font-style: italic; quotes: "“" "”"; }
+.ex-row .why { grid-column: 1 / -1; font-size: 0.9rem; color: var(--ink-2); }
+.meter { display: grid; gap: 4px; font-size: 0.84rem; }
+.meter .bar { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--neg), var(--grid) 50%, var(--pos)); }
+.meter .bar i { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); transform: translateX(-2px); }
+.meter .lbl { display: flex; justify-content: space-between; gap: 8px; }
+.pill { font-weight: 600; }
+.pill.ok::after { content: " (goed)"; font-weight: 400; color: var(--ink-2); }
+.pill.no::after { content: " (fout)"; font-weight: 400; color: var(--ink-2); }
+@media (max-width: 600px) { .ex-row { grid-template-columns: 1fr; } }
+
+/* ---------- bedrijven ---------- */
+.lessons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lessons li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.lessons .src { font-family: var(--f-mono); font-size: 0.74rem; color: var(--ink-2); letter-spacing: 0.04em; }
+@media (max-width: 640px) { .lessons { grid-template-columns: 1fr; } }
+.limits { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch; }
+
+/* ---------- programma ---------- */
+.prog { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.panel h3 { margin-bottom: 10px; }
+.tree { margin: 0; font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.65; overflow-x: auto; white-space: pre; color: var(--ink); }
+.tree .c { color: var(--ink-2); }
+.prog td:first-child { color: var(--ink-2); }
+.prog td { white-space: normal; vertical-align: top; }
+.prog td code { white-space: nowrap; }
+@media (max-width: 820px) { .prog { grid-template-columns: 1fr; } }
+
+/* ---------- sorteerder ---------- */
+.sorter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; align-items: start; }
+.bins { display: grid; gap: 10px; }
+.bin { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 12px; align-items: start; }
+.bin > div { display: grid; gap: 2px; font-size: 0.92rem; }
+.bin b { font-family: var(--f-display); font-weight: 600; font-size: 1rem; }
+.dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; }
+.dot.k { background: var(--neg); }
+.dot.v { background: var(--pos); }
+.dot.c { background: var(--aqua); }
+.hbars { display: grid; gap: 12px; }
+.hb { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 4px 12px; align-items: center; font-size: 0.9rem; }
+.hb span { grid-column: 1 / -1; }
+.hb .track { height: 10px; background: var(--grid); border-radius: 0 4px 4px 0; }
+.hb .track i { display: block; height: 100%; background: var(--ref); border-radius: 0 4px 4px 0; }
+.hb.best .track i { background: var(--pos); }
+.hb em { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; font-size: 0.86rem; }
+.hb.best span { font-weight: 600; }
+@media (max-width: 760px) { .sorter { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 0.86rem; color: var(--ink-2); display: grid; gap: 6px; }
+footer a { color: var(--ink); }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">Profielwerkstuk · data en kunstmatige intelligentie</span>
+    <h1>AI en zijn voedingsbron: data</h1>
+    <p class="question">Welke verandering levert het gebruik van data in combinatie met kunstmatige intelligentie op voor bedrijven, en in hoeverre is deze verandering ook daadwerkelijk aan te tonen?</p>
+    <p class="lede muted">Een eigen AI-model sorteert Nederlandse teksten in positief of negatief. Daarna veranderden we alleen de data waarmee het leert, en maten wat dat met het model doet. Model en toets bleven steeds hetzelfde.</p>
+    <div class="figures">
+      <div class="figure"><b>87,1%</b><span>goed op 2.224 reviews die het model nooit had gezien (nulmeting)</span></div>
+      <div class="figure"><b>67 → 87%</b><span>van 100 naar 20.028 trainingsreviews</span></div>
+      <div class="figure"><b>2%</b><span>van de negatieve berichten gevonden bij 95/5-data, terwijl de accuracy 95% leek</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-model">
+    <h2 id="h-model">Hoe het model werkt</h2>
+    <ol class="pipe">
+      <li><span class="what">Data</span><span class="detail">22.252 Nederlandse boekreviews van Hebban, label uit de sterren: 1–2★ negatief, 4–5★ positief.</span></li>
+      <li><span class="what">Tekst → getallen</span><span class="detail">TF-IDF maakt van elke review een rij van 53.608 getallen, één per woord.</span></li>
+      <li><span class="what">Trainen</span><span class="detail">Logistic Regression geeft elk woord een gewicht: <code>heerlijk</code> +7,5, <code>helaas</code> −9,1.</span></li>
+      <li><span class="what">Meten</span><span class="detail">Toetsen op 2.224 apart gehouden reviews: accuracy, precisie, recall, F1.</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-exp">
+    <h2 id="h-exp">Het experiment: een eerlijke proef</h2>
+    <div class="fair">
+      <div><span class="k">Verandert</span><span>Alleen de trainingsdata: hoeveelheid (A), kwaliteit (B) of verdeling (C).</span></div>
+      <div><span class="k">Gemeten</span><span>Accuracy, F1-score (macro) en recall per label.</span></div>
+      <div><span class="k">Blijft gelijk</span><span>Hetzelfde model, dezelfde testset. Elke meting 5× met een andere seed; je ziet het gemiddelde.</span></div>
+    </div>
+
+    <article class="chart" id="chartA">
+      <div class="chart-head">
+        <span class="tag">Experiment A · hoeveelheid</span>
+        <h3>Meer data helpt, maar steeds minder</h3>
+        <p>Van 100 naar 1.000 reviews: +12 procentpunt. Van 10.000 naar 20.028: +1. Met weinig data verschillen de 5 herhalingen ook meer (de lichte band).</p>
+      </div>
+      <span class="ylab">Accuracy op de testset (%) · x-as logaritmisch</span>
+      <div class="plot"></div>
+      <details><summary>Bekijk als tabel</summary><div class="tbl"></div></details>
+    </article>
+
+    <article class="chart" id="chartB">
+      <div class="chart-head">
+        <span class="tag">Experiment B · kwaliteit</span>
+        <h3>Een beetje ruis kan het aan, veel ruis niet</h3>
+        <p>Met 10% foute labels verliest het model 0,4 procentpunt, met 40% bijna 17. Alle 20.028 reviews met 30% ruis (80,2%) scoren slechter dan 2.500 schone reviews (82,8%).</p>
+      </div>
+      <span class="ylab">Accuracy op de testset (%)</span>
+      <div class="plot"></div>
+      <details><summary>Bekijk als tabel</summary><div class="tbl"></div></details>
+    </article>
+
+    <article class="chart" id="chartC">
+      <div class="chart-head">
+        <span class="tag">Experiment C · scheve verdeling</span>
+        <h3>Hoge accuracy, maar de klachten worden gemist</h3>
+        <p>Hoe schever de trainingsdata, hoe vaker het model "positief" zegt. Op een even scheve testset lijkt het steeds beter, precies zo goed als een model dat altijd "positief" zegt. Ondertussen vindt het bij 95/5 maar 2 van de 100 negatieve berichten.</p>
+      </div>
+      <div class="legend"></div>
+      <span class="ylab">Score (%) · steeds 10.000 trainingsreviews</span>
+      <div class="plot"></div>
+      <details><summary>Bekijk als tabel</summary><div class="tbl"></div></details>
+    </article>
+  </section>
+
+  <section aria-labelledby="h-ex">
+    <h2 id="h-ex">Waar het model de mist in gaat</h2>
+    <p class="lede muted">Het model begrijpt niets: het telt woorden. Deze zinnen zijn zelf getest in stap 4.</p>
+    <div class="ex">
+      <div class="ex-row">
+        <q>Wat een prachtig boek, echt een aanrader!</q>
+        <div class="meter"><div class="bar"><i style="left:100%"></i></div><div class="lbl"><span class="pill ok">positief</span><span class="num">100%</span></div></div>
+        <span class="why">Goed. <code>prachtig</code> en <code>aanrader</code> horen bij de sterkste positieve woorden.</span>
+      </div>
+      <div class="ex-row">
+        <q>Het was niet slecht, maar ook niet geweldig.</q>
+        <div class="meter"><div class="bar"><i style="left:3%"></i></div><div class="lbl"><span class="pill no">negatief</span><span class="num">3%</span></div></div>
+        <span class="why">Een mens zegt "neutraal". Het model telt <code>niet</code> (−9,8) twee keer en <code>slecht</code> (−4,3), en kent geen neutraal: 3-sterrenreviews zaten niet in de data.</span>
+      </div>
+      <div class="ex-row">
+        <q>Mijn pakket is nooit aangekomen.</q>
+        <div class="meter"><div class="bar"><i style="left:55%"></i></div><div class="lbl"><span class="pill no">positief</span><span class="num">55%</span></div></div>
+        <span class="why">Domeinverschil. Het model zag alleen boekreviews: <code>pakket</code>, <code>nooit</code> en <code>aangekomen</code> hebben bijna geen gewicht.</span>
+      </div>
+      <div class="ex-row">
+        <q>Wat een diepgaand boek zeg, de personages zijn geen eens goed uitgewerkt.</q>
+        <div class="meter"><div class="bar"><i style="left:51%"></i></div><div class="lbl"><span class="pill no">positief</span><span class="num">51%</span></div></div>
+        <span class="why">Sarcasme. <code>geen</code> (−5,7) en <code>goed</code> (+4,6) heffen elkaar op: het model twijfelt.</span>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.86rem">Het getal is de kans op positief die het model geeft: links = zeker negatief, midden = twijfel, rechts = zeker positief.</p>
+  </section>
+
+  <section aria-labelledby="h-sort">
+    <h2 id="h-sort">Het praktische product: klantberichten-sorteerder</h2>
+    <p class="lede muted">Een programma voor een webwinkel: upload klantberichten en het zet ze in drie bakjes. Klachten komen bovenaan, berichten waarover het model twijfelt (minder dan 60% zeker) krijgen een vinkje "nakijken", en het resultaat gaat als CSV naar Excel. Start met <code>streamlit run klanten_app.py</code>.</p>
+    <div class="sorter">
+      <div class="bins">
+        <div class="bin"><span class="dot k"></span><div><b>Klacht</b><span class="muted">"De lamp was kapot bij aankomst."</span></div></div>
+        <div class="bin"><span class="dot v"></span><div><b>Vraag</b><span class="muted">"Hebben jullie ook cadeaubonnen?"</span></div></div>
+        <div class="bin"><span class="dot c"></span><div><b>Compliment</b><span class="muted">"Het retourneren ging heel makkelijk, fijn."</span></div></div>
+      </div>
+      <div class="panel">
+        <h3>Welke aanpak sorteert het best?</h3>
+        <p class="muted" style="font-size:.88rem;margin-bottom:12px">160 verzonnen webwinkelberichten, getoetst met kruisvalidatie (5 herhalingen). Score: goed gesorteerd in 3 soorten.</p>
+        <div class="hbars">
+          <div class="hb"><span>Boekenmodel, geen klantdata</span><div class="track"><i style="width:0"></i></div><em>kent geen vragen</em></div>
+          <div class="hb"><span>Eigen data (±128 berichten), standaardmodel</span><div class="track"><i style="width:64%"></i></div><em>64%</em></div>
+          <div class="hb"><span>Eigen data, model voor weinig data</span><div class="track"><i style="width:77%"></i></div><em>77%</em></div>
+          <div class="hb best"><span>Eigen data + kennis van het boekenmodel</span><div class="track"><i style="width:81%"></i></div><em>81%</em></div>
+        </div>
+        <p class="muted" style="font-size:.88rem;margin-top:12px">Met 32 → 64 → 96 → 128 eigen berichten: 71% → 76% → 79% → 81%. Meer eigen data helpt nog steeds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-biz">
+    <h2 id="h-biz">Wat betekent dit voor bedrijven?</h2>
+    <ul class="lessons">
+      <li><span class="src">Uit de voorbeelden</span><h3>Eigen data uit het eigen vakgebied</h3><p class="muted">Een model op boekreviews herkent "Mijn pakket is nooit aangekomen" niet als klacht. Een webwinkel heeft eigen klantberichten nodig.</p></li>
+      <li><span class="src">Uit experiment A</span><h3>Genoeg data, maar meer is niet altijd beter</h3><p class="muted">Onder ±1.000 voorbeelden is het model merkbaar slechter en minder betrouwbaar. Daarna levert elke verdubbeling nog ±1–2 procentpunt op.</p></li>
+      <li><span class="src">Uit experiment B</span><h3>Goede labels zijn soms meer waard dan méér data</h3><p class="muted">Labels laten controleren door mensen loont zodra een flink deel fout is. 2.500 schone voorbeelden versloegen 20.028 voorbeelden met 30% ruis.</p></li>
+      <li><span class="src">Uit experiment C</span><h3>Meet wat je echt wilt weten</h3><p class="muted">Bij veel tevreden klanten en weinig klachten misleidt accuracy. Vraag naar de recall voor klachten, en verzamel extra klachtvoorbeelden.</p></li>
+    </ul>
+    <h3>Grenzen van dit onderzoek</h3>
+    <ul class="limits muted">
+      <li>De labels komen uit sterren en bevatten al ruis vóór het experiment.</li>
+      <li>Het model is getraind op boekreviews; de vertaling naar bedrijven is een redenering, geen meting bij een bedrijf.</li>
+      <li>TF-IDF met Logistic Regression is een eenvoudig model. Grotere taalmodellen begrijpen ontkenning en sarcasme beter, maar hangen óók af van data.</li>
+      <li>In B zijn labels willekeurig omgedraaid; echte fouten zitten vaak juist bij twijfelgevallen.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-prog">
+    <h2 id="h-prog">Het programma</h2>
+    <p class="lede muted">Eén script per stap, op volgorde te draaien vanuit de map <code>PWS</code> met <code>(.venv)</code> actief. Het model en de meetfuncties staan elk op één plek, zodat elke meting precies hetzelfde model gebruikt.</p>
+    <div class="prog">
+      <div class="panel">
+        <h3>Stappen</h3>
+        <div class="tbl" style="margin-top:0">
+          <table>
+            <thead><tr><th>#</th><th>Commando</th><th>Wat het oplevert</th></tr></thead>
+            <tbody>
+              <tr><td>2</td><td><code>python src/stap2_download_data.py</code></td><td>dataset → <code>data/ruw/dbrd.csv</code></td></tr>
+              <tr><td>3</td><td><code>python src/stap3_verken_data.py</code></td><td>verdeling, lengtes, uitschieters + 2 grafieken</td></tr>
+              <tr><td>4</td><td><code>python src/stap4_model_trainen.py</code></td><td>getraind model (87,1%) → <code>modellen/</code></td></tr>
+              <tr><td>5</td><td><code>python src/stap5_meten.py</code></td><td>confusion matrix, precisie, recall + 2 grafieken</td></tr>
+              <tr><td>6</td><td><code>python src/stap6_experiment.py</code></td><td>experiment A, B, C (85 trainingen, ±5 min) → <code>resultaten/*.csv</code></td></tr>
+              <tr><td>7</td><td><code>python src/stap7_grafieken.py</code></td><td>3 grafieken voor het verslag</td></tr>
+              <tr><td>8</td><td><code>streamlit run app.py</code></td><td>demowebsite voor de presentatieavond</td></tr>
+              <tr><td>10</td><td><code>python src/stap10_klantberichten_vergelijken.py</code></td><td>4 aanpakken voor klantberichten vergeleken + 2 grafieken</td></tr>
+              <tr><td>10</td><td><code>streamlit run klanten_app.py</code></td><td>de klantberichten-sorteerder</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Mappen</h3>
+<pre class="tree">PWS/
+├─ app.py            <span class="c">demo (stap 8)</span>
+├─ klanten_app.py    <span class="c">sorteerder (stap 10)</span>
+├─ README.md
+├─ requirements.txt
+├─ src/
+│  ├─ model.py       <span class="c">het model</span>
+│  ├─ meten.py       <span class="c">alle scores</span>
+│  ├─ klanten.py     <span class="c">het klantmodel</span>
+│  ├─ data_laden.py
+│  ├─ grafiek_stijl.py
+│  └─ stap2 … stap7
+├─ data/
+│  ├─ ruw/           <span class="c">dbrd.csv</span>
+│  └─ eigen/         <span class="c">eigen berichten</span>
+├─ modellen/
+├─ resultaten/
+│  ├─ experiment_*.csv
+│  ├─ grafieken/
+│  └─ samenvatting.md
+└─ leren/            <span class="c">uitleg per stap</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Data: van der Burgh, B., &amp; Verberne, S. (2019). <i>The merits of Universal Language Model Fine-tuning for Small Datasets – a case with Dutch book reviews.</i> arXiv:1910.00896. Licentie CC BY-NC-SA 4.0.</span>
+    <span>Alle metingen: gemiddelde van 5 herhalingen (seeds 1–5) op dezelfde testset van 2.224 reviews (50% positief, 50% negatief). Gemaakt met Python, pandas en scikit-learn.</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  A: { x: [100, 250, 500, 1000, 2500, 5000, 10000, 20028],
+       acc: [0.6705, 0.7197, 0.7565, 0.7936, 0.8281, 0.8446, 0.8599, 0.8705],
+       std: [0.0252, 0.0168, 0.0159, 0.0069, 0.0044, 0.0033, 0.0033, 0] },
+  B: { x: [0, 10, 20, 30, 40],
+       acc: [0.8705, 0.8666, 0.8455, 0.8022, 0.6965],
+       std: [0, 0.0042, 0.0042, 0.0081, 0.0057] },
+  C: { x: [50, 70, 90, 95],
+       scheef: [0.8612, 0.8632, 0.9154, 0.9500], scheefStd: [0.0037, 0.0039, 0.0055, 0.0011],
+       eerlijk: [0.8612, 0.7930, 0.5826, 0.5112], eerlijkStd: [0.0037, 0.0019, 0.0036, 0.0020],
+       recallNeg: [0.8570, 0.6182, 0.1669, 0.0230], recallNegStd: [0.0030, 0.0027, 0.0067, 0.0040],
+       f1: [0.8611, 0.7865, 0.4954, 0.3583],
+       altijdPos: [0.50, 0.70, 0.90, 0.95] }
+};
+
+const pct = (v, d = 1) => (v * 100).toFixed(d).replace(".", ",") + "%";
+const nl = n => n.toLocaleString("nl-NL");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* Eén lijngrafiek: assen, raster, banden (± std), lijnen, punten, eindlabels, crosshair + tooltip. */
+function lineChart(card, cfg) {
+  const plot = card.querySelector(".plot");
+  const tip = document.createElement("div");
+  tip.className = "tip"; tip.hidden = true;
+
+  function render() {
+    const W = Math.max(280, plot.clientWidth);
+    const narrow = W < 520;
+    const H = narrow ? 250 : 320;
+    const m = { l: 40, r: cfg.endLabels ? 46 : 16, t: 14, b: 36 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const n = cfg.x.length, pad = 0.04;
+    const pos = cfg.log
+      ? cfg.x.map(v => Math.log10(v))
+      : cfg.x.map((_, i) => i);
+    const lo = pos[0], hi = pos[n - 1];
+    const X = i => m.l + pw * (pad + (1 - 2 * pad) * (pos[i] - lo) / (hi - lo));
+    const Y = v => m.t + (1 - (v * 100 - cfg.yMin) / (cfg.yMax - cfg.yMin)) * ph;
+
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(cfg.aria)}">`;
+    // raster + y-labels
+    for (let t = cfg.yMin; t <= cfg.yMax; t += cfg.yStep) {
+      const y = Y(t / 100);
+      s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" style="stroke:var(--grid)" stroke-width="1"/>`;
+      s += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" style="fill:var(--ink-2)">${t}</text>`;
+    }
+    // x-labels (overlap voorkomen: eerste en laatste altijd, de rest als er ruimte is)
+    const labels = cfg.x.map(cfg.xFmt);
+    const w = l => l.length * 6.6 + 10;
+    let shown = [];
+    labels.forEach((l, i) => {
+      const x = X(i);
+      if (shown.length && x - X(shown[shown.length - 1]) < (w(l) + w(labels[shown[shown.length - 1]])) / 2) {
+        if (i === n - 1) shown.pop(); else return;
+      }
+      shown.push(i);
+    });
+    shown.forEach(i => {
+      s += `<text x="${X(i)}" y="${H - m.b + 18}" text-anchor="middle" font-size="11" style="fill:var(--ink-2)">${esc(labels[i])}</text>`;
+    });
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(cfg.yMin / 100)}" y2="${Y(cfg.yMin / 100)}" style="stroke:var(--line)" stroke-width="1"/>`;
+    // referentielijn
+    if (cfg.ref) {
+      const y = Y(cfg.ref.v);
+      s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" style="stroke:var(--ref)" stroke-width="1" stroke-dasharray="2 4"/>`;
+      s += `<text x="${W - m.r}" y="${y - 6}" text-anchor="end" font-size="11" style="fill:var(--ink-2)">${esc(cfg.ref.label)}</text>`;
+    }
+    // banden
+    cfg.series.forEach(se => {
+      if (!se.std) return;
+      const up = se.v.map((v, i) => `${X(i)},${Y(v + se.std[i])}`);
+      const dn = se.v.map((v, i) => `${X(i)},${Y(v - se.std[i])}`).reverse();
+      s += `<polygon points="${up.concat(dn).join(" ")}" style="fill:${se.color}" fill-opacity="0.16"/>`;
+    });
+    // lijnen + punten
+    cfg.series.forEach(se => {
+      const d = se.v.map((v, i) => `${i ? "L" : "M"}${X(i)},${Y(v)}`).join("");
+      s += `<path d="${d}" fill="none" style="stroke:${se.color}" stroke-width="2" ${se.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round"/>`;
+      if (!se.dash) se.v.forEach((v, i) => {
+        s += `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" style="fill:${se.color};stroke:var(--surface)" stroke-width="2"/>`;
+      });
+    });
+    // eindlabels (alleen de gekleurde reeksen)
+    if (cfg.endLabels) cfg.series.filter(se => !se.dash).forEach(se => {
+      s += `<text x="${X(n - 1) + 9}" y="${Y(se.v[n - 1]) + 4}" font-size="12" font-weight="600" style="fill:var(--ink)">${pct(se.v[n - 1], 0)}</text>`;
+    });
+    // punten met een getal erbij (selectief)
+    (cfg.pointLabels || []).forEach(i => {
+      const se = cfg.series[0];
+      s += `<text x="${X(i)}" y="${Y(se.v[i]) - 12}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--ink)">${pct(se.v[i])}</text>`;
+    });
+    // crosshair + vangvlak
+    s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--ink-2)" stroke-width="1" visibility="hidden"/>`;
+    s += `<rect class="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+    s += `</svg>`;
+    plot.innerHTML = s;
+    plot.appendChild(tip);
+
+    const svg = plot.querySelector("svg"), xh = svg.querySelector(".xh");
+    function show(ev) {
+      const r = svg.getBoundingClientRect();
+      const px = ev.clientX - r.left;
+      let best = 0;
+      for (let i = 1; i < n; i++) if (Math.abs(X(i) - px) < Math.abs(X(best) - px)) best = i;
+      xh.setAttribute("x1", X(best)); xh.setAttribute("x2", X(best)); xh.setAttribute("visibility", "visible");
+      tip.innerHTML = `<b>${esc(cfg.tipTitle(best))}</b>` + cfg.series.map(se =>
+        `<div class="row"><i style="background:${se.color}"></i><span>${esc(se.name)}</span><em>${pct(se.v[best])}${se.std && se.std[best] ? ` <span class="muted" style="font-weight:400">± ${(se.std[best] * 100).toFixed(1).replace(".", ",")}</span>` : ""}</em></div>`
+      ).join("");
+      tip.hidden = false;
+      const tw = tip.offsetWidth;
+      let left = X(best) + 14;
+      if (left + tw > W) left = X(best) - tw - 14;
+      tip.style.left = Math.max(0, left) + "px";
+      tip.style.top = m.t + "px";
+    }
+    function hide() { tip.hidden = true; xh.setAttribute("visibility", "hidden"); }
+    svg.addEventListener("pointermove", show);
+    svg.addEventListener("pointerdown", show);
+    svg.addEventListener("pointerleave", hide);
+  }
+
+  render();
+  let last = plot.clientWidth;
+  new ResizeObserver(() => { if (plot.clientWidth !== last) { last = plot.clientWidth; render(); } }).observe(plot);
+
+  // tabel
+  const head = `<tr><th>${esc(cfg.xName)}</th>` + cfg.table.map(c => `<th class="r">${esc(c.name)}</th>`).join("") + "</tr>";
+  const rows = cfg.x.map((x, i) => `<tr><td>${esc(cfg.xFmt(x))}</td>` +
+    cfg.table.map(c => `<td class="r">${pct(c.v[i])}</td>`).join("") + "</tr>").join("");
+  card.querySelector(".tbl").innerHTML = `<table><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+}
+
+lineChart(document.getElementById("chartA"), {
+  aria: "Lijngrafiek: accuracy stijgt van 67,1% bij 100 trainingsreviews naar 87,1% bij 20.028.",
+  x: DATA.A.x, log: true, xFmt: nl, xName: "Trainingsreviews",
+  yMin: 40, yMax: 100, yStep: 10,
+  ref: { v: 0.5, label: "gokken (50%)" },
+  series: [{ name: "accuracy", color: "var(--pos)", v: DATA.A.acc, std: DATA.A.std }],
+  pointLabels: [0, 7],
+  tipTitle: i => nl(DATA.A.x[i]) + " trainingsreviews",
+  table: [{ name: "Accuracy", v: DATA.A.acc }, { name: "Spreiding (std)", v: DATA.A.std }]
+});
+
+lineChart(document.getElementById("chartB"), {
+  aria: "Lijngrafiek: accuracy daalt van 87,1% bij 0% foute labels naar 69,6% bij 40%.",
+  x: DATA.B.x, xFmt: v => v + "% fout", xName: "Foute labels",
+  yMin: 40, yMax: 100, yStep: 10,
+  ref: { v: 0.5, label: "gokken (50%)" },
+  series: [{ name: "accuracy", color: "var(--pos)", v: DATA.B.acc, std: DATA.B.std }],
+  pointLabels: [0, 1, 2, 3, 4],
+  tipTitle: i => DATA.B.x[i] + "% foute labels",
+  table: [{ name: "Accuracy", v: DATA.B.acc }, { name: "Spreiding (std)", v: DATA.B.std }]
+});
+
+const cSeries = [
+  { name: "accuracy op even scheve testset", color: "var(--aqua)", v: DATA.C.scheef, std: DATA.C.scheefStd },
+  { name: "accuracy op eerlijke testset (50/50)", color: "var(--pos)", v: DATA.C.eerlijk, std: DATA.C.eerlijkStd },
+  { name: "recall negatief (klachten gevonden)", color: "var(--neg)", v: DATA.C.recallNeg, std: DATA.C.recallNegStd },
+  { name: "model dat altijd 'positief' zegt", color: "var(--ref)", v: DATA.C.altijdPos, dash: true }
+];
+document.querySelector("#chartC .legend").innerHTML = cSeries.map(se =>
+  `<span><i class="sw${se.dash ? " dash" : ""}" style="border-top-color:${se.color}"></i>${esc(se.name)}</span>`).join("");
+lineChart(document.getElementById("chartC"), {
+  aria: "Lijngrafiek: bij een verdeling van 95/5 is de accuracy op een scheve testset 95%, op een eerlijke testset 51%, en de recall voor negatief 2%.",
+  x: DATA.C.x, xFmt: v => v + "/" + (100 - v), xName: "Verdeling pos/neg",
+  yMin: 0, yMax: 100, yStep: 20, endLabels: true,
+  series: cSeries,
+  tipTitle: i => DATA.C.x[i] + "% positief / " + (100 - DATA.C.x[i]) + "% negatief",
+  table: [
+    { name: "Acc. scheve test", v: DATA.C.scheef },
+    { name: "Acc. eerlijke test", v: DATA.C.eerlijk },
+    { name: "Recall negatief", v: DATA.C.recallNeg },
+    { name: "F1 (macro)", v: DATA.C.f1 },
+    { name: "Altijd positief", v: DATA.C.altijdPos }
+  ]
+});
+</script>

@@ -1,0 +1,14 @@
+# Pakketten (libraries) die dit project nodig heeft.
+# Installeren doe je in de terminal met:   pip install -r requirements.txt
+#
+# De versies staan VAST (==). Het opgeslagen model (modellen/sentiment_model.joblib)
+# werkt alleen goed met precies dezelfde versie van scikit-learn waarmee het gemaakt is.
+# Dat is belangrijk voor de online versie op Streamlit Community Cloud.
+
+pandas==3.1.1          # tabellen met data inlezen, bekijken en bewerken (een soort Excel in Python)
+numpy==2.5.5           # rekenen met rijen getallen (wordt door pandas en scikit-learn gebruikt)
+scikit-learn==1.9.1    # het AI-gedeelte: tekst omzetten naar getallen, modellen trainen en meten
+joblib==1.6.0          # een getraind model opslaan en weer inladen
+matplotlib==3.11.2     # grafieken maken en opslaan als PNG
+streamlit==1.67.0      # de websites (app.py en klanten_app.py)
+openpyxl==3.1.5        # Excel-bestanden (.xlsx) inlezen in de klantberichten-sorteerder
