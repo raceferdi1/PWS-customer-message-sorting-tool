@@ -27,3 +27,8 @@ data/*
 data/eigen/*
 !data/eigen/klantberichten_voorbeeld.csv
 !data/eigen/nieuwe_berichten_voorbeeld.csv
+
+# Openbaar te downloaden: het boekenmodel als zip
+!download/
+download/*
+!download/boekenmodel_sentiment.zip
