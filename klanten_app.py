@@ -38,7 +38,7 @@ GRAFIEKEN_MAP = PROJECTMAP / "resultaten" / "grafieken"
 NAAM = {"klacht": "Klacht", "vraag": "Vraag", "compliment": "Compliment"}
 
 
-# ---- Modellen (worden maar één keer geladen of getraind) ---------------------
+
 @st.cache_resource(show_spinner="Boekenmodel laden...")
 def boekenmodel():
     return laad_boekenmodel()

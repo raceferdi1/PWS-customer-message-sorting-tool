@@ -1,16 +1,29 @@
-# De virtuele omgeving: die maakt iedereen zelf met pip install -r requirements.txt
-.venv/
-__pycache__/
-*.pyc
+# Op GitHub staat ALLEEN de klantberichten-sorteerder (de online app).
+# Alle andere bestanden van het pws (uitleg, stap-scripts, resultaten)
+# blijven op de laptop, maar gaan niet naar GitHub.
+#
+# Werking: eerst alles negeren (*), daarna met ! de bestanden
+# toestaan die de app nodig heeft.
 
-# De ruwe dataset (107 MB). Downloaden met: python src/stap2_download_data.py
-data/ruw/
+*
 
-# Verzonnen berichten op naam van echte bedrijven: niet openbaar online zetten.
-data/eigen/bedrijven/
+!.gitignore
+!klanten_app.py
+!requirements.txt
 
-# Geheime instellingen (wachtwoorden e.d.), mocht je die ooit toevoegen
-.streamlit/secrets.toml
+!src/
+src/*
+!src/klanten.py
+!src/model.py
+!src/data_laden.py
 
-# Half gedownloade bestanden
-*.deels
+!modellen/
+modellen/*
+!modellen/sentiment_model.joblib
+
+!data/
+data/*
+!data/eigen/
+data/eigen/*
+!data/eigen/klantberichten_voorbeeld.csv
+!data/eigen/nieuwe_berichten_voorbeeld.csv
