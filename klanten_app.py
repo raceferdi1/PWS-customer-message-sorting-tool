@@ -7,10 +7,10 @@
 #
 # Wat doet het?
 #   1. Het model LEERT van klantberichten met een label (klacht / vraag / compliment).
-#      Standaard: 160 verzonnen voorbeeldberichten. Je kunt ook een eigen bestand uploaden.
-#   2. Je geeft NIEUWE berichten (bestand, plakken of voorbeeld).
+#      Standaard: 160 verzonnen voorbeeldberichten. Ook een eigen bestand uploaden kan.
+#   2. Geef NIEUWE berichten (bestand, plakken of voorbeeld).
 #   3. Het model sorteert ze: klachten bovenaan, twijfelgevallen gemarkeerd.
-#   4. Je downloadt het resultaat als CSV (opent goed in Excel).
+#   4. Download het resultaat als CSV (opent goed in Excel).
 #
 # Start je het op je eigen computer, dan gaat er geen bericht naar internet.
 # De online versie (Streamlit Community Cloud) draait op een server van Streamlit:
@@ -38,7 +38,7 @@ GRAFIEKEN_MAP = PROJECTMAP / "resultaten" / "grafieken"
 NAAM = {"klacht": "Klacht", "vraag": "Vraag", "compliment": "Compliment"}
 
 
-
+#  Modellen (worden maar één keer geladen of getraind) 
 @st.cache_resource(show_spinner="Boekenmodel laden...")
 def boekenmodel():
     return laad_boekenmodel()
@@ -69,7 +69,7 @@ def kruisvalidatie(teksten, labels):
     return voorspeld
 
 
-# ---- Pagina ------------------------------------------------------------------
+#  Pagina 
 st.set_page_config(page_title="Klantberichten-sorteerder", layout="wide")
 st.title("Klantberichten-sorteerder")
 st.write("Sorteert klantberichten automatisch in **klacht**, **vraag** of **compliment**, "
@@ -78,7 +78,7 @@ st.caption("Dit is een schoolproject (profielwerkstuk). De voorbeeldberichten zi
            "Upload geen berichten met namen, e-mailadressen of andere persoonsgegevens: "
            "deze website kan online draaien.")
 
-# ---- Zijbalk: waar leert het model van? ----------------------------------------
+# Zijbalk: waar leert het model van? 
 with st.sidebar:
     st.header("1. Waar leert het model van?")
     bron = st.radio("Trainingsdata", ["Voorbeeld: 160 verzonnen berichten", "Eigen bestand met labels"],
@@ -116,7 +116,7 @@ model = klantmodel(tuple(trainingsdata["tekst"]), tuple(trainingsdata["label"]))
 
 tab_sorteren, tab_een, tab_betrouwbaar = st.tabs(["Berichten sorteren", "Eén bericht", "Hoe betrouwbaar?"])
 
-# ---- Tab 1: veel berichten sorteren ------------------------------------------
+# Tab 1: veel berichten sorteren 
 with tab_sorteren:
     st.subheader("2. Welke berichten wil je sorteren?")
     invoer = st.radio("Invoer", ["Voorbeeldberichten (16)", "Bestand uploaden", "Plakken"],
@@ -178,7 +178,7 @@ with tab_sorteren:
         st.download_button("Download als CSV (voor Excel)", data=csv_bytes,
                            file_name="gesorteerde_berichten.csv", mime="text/csv")
 
-# ---- Tab 2: één bericht ---------------------------------------------------------
+#  Tab 2: één bericht 
 with tab_een:
     bericht = st.text_input("Typ een klantbericht", key="een_bericht",
                             placeholder="Bijvoorbeeld: Waar blijft mijn bestelling?")
@@ -191,7 +191,7 @@ with tab_een:
             kans = float(uitkomst[f"kans_{soort}"])
             st.progress(kans, text=f"{NAAM[soort]}: {kans:.0%}")
 
-# ---- Tab 3: betrouwbaarheid -------------------------------------------------------
+# Tab 3: betrouwbaarheid 
 with tab_betrouwbaar:
     st.write("Hoe goed sorteert het model berichten die het **nog niet gezien** heeft? "
              "We toetsen met *kruisvalidatie*: train op 4/5 van de trainingsberichten, toets op de rest, "
