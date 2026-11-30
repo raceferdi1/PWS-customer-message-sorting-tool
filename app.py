@@ -1,15 +1,3 @@
-# ============================================================
-# Stap 8 - De demowebsite voor de presentatieavond
-#
-# Starten (vanuit de map PWS, met (.venv) aan):
-#     streamlit run app.py
-# Je browser opent vanzelf (meestal op http://localhost:8501).
-# Stoppen: klik in de terminal en druk op Ctrl+C.
-#
-# Streamlit maakt van een gewoon Python-script een website.
-# Elke keer dat een bezoeker iets doet (een knop indrukt, tekst typt),
-# draait Streamlit dit hele script opnieuw van boven naar beneden.
-# ============================================================
 
 import sys
 from pathlib import Path
