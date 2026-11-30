@@ -1,9 +1,4 @@
-# Op GitHub staat ALLEEN de klantberichten-sorteerder (de online app).
-# Alle andere bestanden van het pws (uitleg, stap-scripts, resultaten)
-# blijven op de laptop, maar gaan niet naar GitHub.
-#
-# Werking: eerst alles negeren (*), daarna met ! de bestanden
-# toestaan die de app nodig heeft.
+
 
 *
 
